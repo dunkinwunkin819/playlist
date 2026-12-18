@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Event playlist requests</title>
+<meta name="description" content="Pick your event and add the songs you wanna hear.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#1b0b36;--bg2:#2a0f4f;--ink:#fbeaff;--mute:#c6a8e6;--line:#4b2a7a;--card:rgba(38,12,74,.82);--pink:#ff71ce;--cyan:#01cdfe;--mint:#05ffa1;--lav:#b967ff;--sun:#fffb96}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;margin:0;background-image:radial-gradient(1px 1px at 20% 30%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 70% 60%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 45% 85%,#fff5 50%,transparent 51%);background-size:180px 180px,240px 240px,300px 300px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto;position:relative}
+h1,h2{font-family:Righteous,"DM Sans",sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+header{position:relative;overflow:hidden;background:linear-gradient(180deg,#120530 0%,#3b0f6b 45%,#a4277f 78%,#ff6fa8 100%);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,56px))}
+header.band{padding-bottom:150px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:end;z-index:1}
+header h1{font-size:clamp(40px,6.5vw,64px);background:linear-gradient(180deg,#fff 0%,var(--sun) 35%,var(--pink) 70%,var(--lav) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:3px 3px 0 rgba(1,205,254,.55)}
+header p{font-size:18px;max-width:30em;margin:12px 0 22px;color:#fff}
+.disc{width:100%;max-width:360px;justify-self:end;margin-bottom:-38px;align-self:end}
+.street{position:absolute;left:0;right:0;bottom:0;height:112px;z-index:2;overflow:hidden;background:linear-gradient(#170733,#0f0424);border-top:3px solid var(--pink);box-shadow:0 -6px 24px rgba(255,113,206,.35)}
+.street::before{content:"";position:absolute;left:0;right:0;top:50px;height:4px;background:repeating-linear-gradient(90deg,var(--sun) 0 38px,transparent 38px 80px);opacity:.7;animation:lane 1s linear infinite}
+.street::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;background:var(--cyan);opacity:.5}
+@keyframes lane{to{background-position:-80px 0}}
+.car{position:absolute;width:190px;height:66px;left:0;transform:translateX(-220px);animation:drive linear infinite;fill:#140530;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.car .g{fill:none;stroke-width:7;opacity:.25}
+.car.far{width:140px;height:49px;bottom:46px;opacity:.85}
+.car.near{bottom:4px}
+.c1{stroke:var(--pink);animation-duration:7s;animation-delay:-1s}
+.c2{stroke:var(--cyan);animation-duration:9s;animation-delay:-5s}
+.c3{stroke:var(--mint);animation-duration:6s;animation-delay:-3.5s}
+@keyframes drive{to{transform:translateX(calc(100vw + 60px))}}
+@media(prefers-reduced-motion:reduce){.car,.street::before{animation:none}.c1{transform:translateX(8vw)}.c2{transform:translateX(40vw)}.c3{transform:translateX(68vw)}}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+label.l{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--cyan)}
+header label.l{color:#fff}
+select,input{font:inherit;font-size:16px;min-height:46px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#13062a;color:var(--ink);width:100%}
+input::placeholder{color:#8f74b3}
+header select,header input{background:rgba(19,6,42,.75);border-color:var(--pink)}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button{font:inherit;font-weight:700;min-height:46px;padding:10px 18px;border-radius:12px;border:0;cursor:pointer;background:linear-gradient(90deg,var(--pink),var(--lav));color:#1b0b36}
+button.ghost{background:rgba(19,6,42,.5);color:#fff;border:1.5px solid var(--cyan)}
+button:disabled{opacity:.5;cursor:default}
+.pick .grow{flex:1 1 220px}
+.newev{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.newev input{flex:1 1 220px;width:auto}
+.newev button{background:var(--cyan);color:#1b0b36}
+.msg{min-height:1.5em;font-size:14px;margin-top:8px;color:var(--mint)}
+header .msg{color:#fff}
+main{position:relative}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,4vw,56px);align-items:start}
+.panel{background:var(--card);border:1.5px solid var(--pink);border-radius:18px;padding:22px;box-shadow:0 0 0 4px rgba(255,113,206,.12),0 0 32px rgba(255,113,206,.25)}
+.panel h2{font-size:26px;margin-bottom:14px;color:var(--pink)}
+form .f{margin-bottom:12px}
+form button{width:100%}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.evhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.evhead h2{font-size:clamp(30px,4vw,42px);color:var(--cyan);text-shadow:2px 2px 0 rgba(255,113,206,.6)}
+.count{color:var(--sun);font-weight:700}
+.share{font-size:14px;color:var(--mute);margin:-6px 0 14px;overflow-wrap:anywhere}
+.share b{color:var(--mint)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tools input{flex:1 1 200px;width:auto}
+.tools select{flex:0 1 170px;width:auto}
+ol{list-style:none;margin:0;padding:0}
+li.s{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:14px;background:rgba(38,12,74,.6);border:1px solid var(--line)}
+li.s:nth-child(3n+1){border-left:4px solid var(--pink)}li.s:nth-child(3n+2){border-left:4px solid var(--cyan)}li.s:nth-child(3n){border-left:4px solid var(--mint)}
+.n{font-family:Righteous,sans-serif;font-size:22px;color:var(--sun);width:2ch;text-align:right}
+.t{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.a{color:var(--cyan);overflow-wrap:anywhere}
+.by{font-size:13px;color:var(--mute)}
+.act{display:flex;gap:6px;align-items:center}
+.vote{min-height:44px;padding:6px 12px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:14px;white-space:nowrap}
+.vote.on{border-color:var(--pink);color:var(--pink);background:rgba(255,113,206,.12)}
+.del{min-height:44px;min-width:44px;padding:6px 10px;background:transparent;color:var(--mute);font-size:20px;line-height:1}
+.del.sure{color:#1b0b36;background:var(--pink);font-size:14px}
+.empty{text-align:center;padding:36px 16px;color:var(--mute);border:1.5px dashed var(--line);border-radius:18px}
+.empty b{display:block;color:var(--pink);font-family:Righteous,sans-serif;font-weight:400;font-size:24px;margin-bottom:6px}
+@media(max-width:760px){header .wrap{grid-template-columns:1fr}.disc{max-width:230px;margin-top:-10px}main .wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <div>
+      <h1>Playlist requests</h1>
+      <p>Pick your event and add the songs you wanna hear</p>
+      <label class="l" for="evsel">Event</label>
+      <div class="pick">
+        <div class="grow"><select id="evsel"><option value="">Loading events…</option></select></div>
+        <button class="ghost" id="newbtn" type="button">New event</button>
+      </div>
+      <form class="newev" id="newform" hidden>
+        <input id="evname" maxlength="80" placeholder="Event name, e.g. Maya's wedding" autocomplete="off" aria-label="New event name">
+        <button type="submit">Create</button>
+      </form>
+      <div class="msg" id="hmsg" role="status"></div>
+    </div>
+    <svg class="disc" viewBox="0 0 240 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffb96"/><stop offset=".55" stop-color="#ff9a6b"/><stop offset="1" stop-color="#ff3fa4"/></linearGradient>
+        <mask id="cut"><rect width="240" height="200" fill="#fff"/><rect x="0" y="118" width="240" height="5" fill="#000"/><rect x="0" y="134" width="240" height="7" fill="#000"/><rect x="0" y="152" width="240" height="9" fill="#000"/><rect x="0" y="172" width="240" height="11" fill="#000"/></mask>
+      </defs>
+      <circle cx="120" cy="120" r="90" fill="url(#sg)" mask="url(#cut)"/>
+      <g fill="#1b0b36">
+        <path d="M196 200c2-40 4-70 12-104l4 1c-6 34-8 64-9 103Z"/>
+        <path d="M210 96c-14-10-34-10-48-2 14-2 30 0 46 6Zm0 0c-4-16-20-28-38-30 14 6 26 16 34 32Zm2 0c8-14 24-22 42-20-16 4-30 10-40 22Zm0 0c16-4 30 2 40 14-12-6-26-10-40-12Zm-2 0c-10 2-22 10-28 24 8-10 18-18 30-22Z"/>
+        <path d="M30 200c1-30 3-52 9-76l3 1c-5 24-6 46-7 75Z"/>
+        <path d="M40 124c-10-8-26-8-36-2 11-1 23 0 35 4Zm0 0c-3-12-15-21-29-23 11 5 20 12 26 24Zm2 0c6-11 18-17 32-15-12 3-23 8-30 17Zm0 0c12-3 23 2 30 11-9-5-20-8-30-9Z"/>
+      </g>
+    </svg>
+  </div>
+  <div class="street" aria-hidden="true">
+    <svg class="car far c2" viewBox="0 0 200 70"><path class="g" d="M10 50H28A14 14 0 0 1 56 50H140A14 14 0 0 1 168 50H192V42Q188 36 160 33L128 30Q112 18 96 17H64Q50 20 40 30L14 32Q10 34 10 40Z"/><path d="M10 50H28A14 14 0 0 1 56 50H140A14 14 0 0 1 168 50H192V42Q188 36 160 33L128 30Q112 18 96 17H64Q50 20 40 30L14 32Q10 34 10 40Z"/><path d="M46 30Q54 22 64 21H94Q106 21 118 30ZM84 21V30M10 24H36M16 24V32M30 24V31M12 38H22M182 40H190" fill="none"/><circle cx="42" cy="52" r="11"/><circle cx="154" cy="52" r="11"/><circle cx="42" cy="52" r="4" fill="none"/><circle cx="154" cy="52" r="4" fill="none"/></svg>
+    <svg class="car near c1" viewBox="0 0 200 70"><path class="g" d="M16 52H32A14 14 0 0 1 60 52H128A14 14 0 0 1 156 52H186L184 42Q178 35 150 32L132 24Q120 13 108 13H28Q17 14 16 22Z"/><path d="M16 52H32A14 14 0 0 1 60 52H128A14 14 0 0 1 156 52H186L184 42Q178 35 150 32L132 24Q120 13 108 13H28Q17 14 16 22Z"/><path d="M24 19H104Q114 19 124 29H24ZM74 19V29M18 40H26M178 40H184" fill="none"/><circle cx="46" cy="54" r="11"/><circle cx="142" cy="54" r="11"/><circle cx="46" cy="54" r="4" fill="none"/><circle cx="142" cy="54" r="4" fill="none"/></svg>
+    <svg class="car near c3" viewBox="0 0 200 70"><path class="g" d="M8 50H26A14 14 0 0 1 54 50H140A14 14 0 0 1 168 50H194Q196 42 186 38L150 33Q128 18 104 17H76Q60 22 46 32L14 36Q8 40 8 50Z"/><path d="M8 50H26A14 14 0 0 1 54 50H140A14 14 0 0 1 168 50H194Q196 42 186 38L150 33Q128 18 104 17H76Q60 22 46 32L14 36Q8 40 8 50Z"/><path d="M56 32Q70 22 84 21H104Q120 22 134 32ZM96 21V32M16 36Q12 22 26 22H44Q52 22 50 33M10 42H20M184 41H192" fill="none"/><circle cx="40" cy="52" r="11"/><circle cx="154" cy="52" r="11"/><circle cx="40" cy="52" r="4" fill="none"/><circle cx="154" cy="52" r="4" fill="none"/></svg>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <section class="panel">
+      <h2>Add a song</h2>
+      <form id="songform">
+        <div class="f"><label class="l" for="song">Song title</label><input id="song" maxlength="120" required autocomplete="off" placeholder="September"></div>
+        <div class="f"><label class="l" for="artist">Artist</label><input id="artist" maxlength="120" required autocomplete="off" placeholder="Earth, Wind &amp; Fire"></div>
+        <div class="f"><label class="l" for="who">Your name (optional)</label><input id="who" maxlength="60" autocomplete="name"></div>
+        <button type="submit" id="addbtn" disabled>Add to playlist</button>
+        <div class="msg" id="fmsg" role="status"></div>
+      </form>
+      <p class="note">Already on the list? Adding it again counts as a +1 instead of a duplicate.</p>
+    </section>
+
+    <section>
+      <div class="evhead"><h2 id="evtitle">No event chosen</h2><span class="count" id="count"></span></div>
+      <p class="share" id="share" hidden>Link straight to this event: <b id="hash"></b></p>
+      <div class="tools" id="tools" hidden>
+        <input id="q" type="search" placeholder="Search songs or artists" aria-label="Search the playlist">
+        <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="votes">Most wanted</option><option value="artist">By artist</option></select>
+      </div>
+      <ol id="list"></ol>
+      <div class="empty" id="empty"><b>Pick an event to start</b>Choose one above, or create a new event for your party.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+// ▼▼▼ PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES ▼▼▼
+const API_URL = 'https://script.google.com/macros/s/AKfycbw-_RtgveBD1MmohDIyq5gPhiEqMG8kwhGOUVn9ASP7aCGtbXFVNUU3m9PtMP3_jChG/exec';
+// ▲▲▲ it looks like https://script.google.com/macros/s/AKfy.../exec ▲▲▲
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let events=[],cur='',songs=[],mine={},loaded=false,busy=false,timer=null;
+try{mine=JSON.parse(ls.get('pr-votes','{}'))}catch(e){}
+$('who').value=ls.get('pr-who','');
+const qp=new URLSearchParams(location.search);
+if(qp.has('admin'))ls.set('pr-admin',qp.get('admin'));
+const adminKey=ls.get('pr-admin','');
+const saveMine=()=>ls.set('pr-votes',JSON.stringify(mine));
+
+async function load(){
+  if(!API_URL)return;
+  try{
+    const r=await fetch(API_URL+(cur?'?event='+encodeURIComponent(cur):''));
+    const d=await r.json();
+    if(!d.ok)throw new Error(d.error);
+    events=(d.events||[]).sort((a,b)=>(b.at||0)-(a.at||0));
+    if(cur&&!busy)songs=d.songs||[];
+    loaded=true;
+    if($('hmsg').dataset.err){$('hmsg').textContent='';delete $('hmsg').dataset.err}
+    renderEvents();renderSongs();
+  }catch(e){
+    $('hmsg').textContent='Couldn\u2019t reach the playlist. Retrying\u2026';$('hmsg').dataset.err=1;
+    if(!loaded)$('evsel').innerHTML='<option value="">Can\u2019t load events right now</option>';
+  }
+}
+async function post(body){
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!d.ok)throw new Error(d.error||'Something went wrong');
+  return d;
+}
+function poll(){clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load()},10000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+
+function renderEvents(){
+  const sel=$('evsel');
+  sel.innerHTML='<option value="">'+(events.length?'Choose an event\u2026':'No events yet \u2014 create one')+'</option>'+
+    events.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
+  sel.value=events.some(e=>e.id===cur)?cur:'';
+}
+
+function openEvent(id){
+  if(id===cur&&songs.length)return;
+  cur=id;songs=[];
+  $('evsel').value=id;
+  try{if(location.hash.slice(1)!==id)history.replaceState(null,'',(id?'#'+id:location.pathname))}catch(e){}
+  $('addbtn').disabled=!id||!API_URL;
+  renderSongs();
+  if(id)load();
+}
+
+function renderSongs(){
+  const ev=events.find(e=>e.id===cur);
+  $('evtitle').textContent=ev?ev.name:(cur?'Loading\u2026':'No event chosen');
+  $('share').hidden=!cur;$('hash').textContent=location.origin+location.pathname+'#'+cur;
+  $('tools').hidden=!cur||!songs.length;
+  $('count').textContent=cur?songs.length+(songs.length===1?' song':' songs'):'';
+  const q=norm($('q').value),sort=$('sort').value;
+  let v=songs.filter(s=>!q||norm(s.title+' '+s.artist).includes(q));
+  v.sort(sort==='votes'?(a,b)=>(b.votes||1)-(a.votes||1)||(b.at||0)-(a.at||0)
+       :sort==='artist'?(a,b)=>String(a.artist).localeCompare(b.artist)||String(a.title).localeCompare(b.title)
+       :(a,b)=>(b.at||0)-(a.at||0));
+  $('list').innerHTML=v.map((s,i)=>{
+    const key=cur+'/'+s.id,on=!!mine[key],n=s.votes||1;
+    return `<li class="s" data-id="${esc(s.id)}"><span class="n">${i+1}</span>
+      <div><div class="t">${esc(s.title)}</div><div class="a">${esc(s.artist)}</div>${s.by?`<div class="by">Requested by ${esc(s.by)}</div>`:''}</div>
+      <div class="act"><button class="vote${on?' on':''}" data-act="vote" aria-pressed="${on}" title="${on?'Remove your +1':'I want this too'}">+1 \u00b7 ${n}</button>
+      ${adminKey?`<button class="del" data-act="del" aria-label="Remove ${esc(s.title)}">\u00d7</button>`:''}</div></li>`}).join('');
+  const em=$('empty');
+  em.hidden=!!v.length;
+  if(!cur)em.innerHTML='<b>Pick an event to start</b>Choose one above, or create a new event for your party.';
+  else if(!songs.length)em.innerHTML='<b>Nothing here yet</b>Throw the first song on.';
+  else if(!v.length)em.innerHTML='<b>No matches</b>Try a different search.';
+}
+
+$('evsel').onchange=e=>openEvent(e.target.value);
+$('newbtn').onclick=()=>{const f=$('newform');f.hidden=!f.hidden;if(!f.hidden)$('evname').focus()};
+$('newform').onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('evname').value.trim();if(!name||!API_URL)return;
+  const btn=e.submitter||$('newform').querySelector('button');btn.disabled=true;
+  try{
+    const d=await post({action:'addEvent',name});
+    $('newform').hidden=true;$('evname').value='';
+    $('hmsg').textContent=d.existed?'That event already exists, so it\u2019s opened for you.':'Created \u201c'+name+'\u201d. Now add some songs.';
+    if(!events.some(x=>x.id===d.id)){events.unshift({id:d.id,name,at:Date.now()});renderEvents()}
+    openEvent(d.id);$('song').focus();
+  }catch(err){$('hmsg').textContent='Couldn\u2019t create the event: '+err.message}
+  btn.disabled=false;
+};
+
+$('songform').onsubmit=async e=>{
+  e.preventDefault();
+  const title=$('song').value.trim(),artist=$('artist').value.trim(),by=$('who').value.trim();
+  if(!cur||!title||!artist)return;
+  ls.set('pr-who',by);
+  $('addbtn').disabled=true;busy=true;
+  try{
+    const d=await post({action:'addSong',event:cur,title,artist,by});
+    const key=cur+'/'+d.id;
+    if(d.duplicate){
+      if(mine[key]){await post({action:'vote',event:cur,id:d.id,delta:-1})}
+      mine[key]=1;$('fmsg').textContent='\u201c'+d.title+'\u201d is already on the list \u2014 counted your +1.';
+    }else{
+      mine[key]=1;songs.push({id:d.id,title,artist,by,votes:1,at:Date.now()});
+      $('fmsg').textContent='Added \u201c'+title+'\u201d by '+artist+'.';
+    }
+    saveMine();$('song').value='';$('artist').value='';$('song').focus();renderSongs();
+  }catch(err){$('fmsg').textContent='Couldn\u2019t save: '+err.message}
+  busy=false;$('addbtn').disabled=false;load();
+};
+
+let armed=null;
+$('list').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.closest('li').dataset.id,s=songs.find(x=>x.id===id);if(!s)return;
+  const key=cur+'/'+id;
+  try{
+    if(b.dataset.act==='vote'){
+      const on=!!mine[key];b.disabled=true;
+      const d=await post({action:'vote',event:cur,id,delta:on?-1:1});
+      s.votes=d.votes;if(on)delete mine[key];else mine[key]=1;saveMine();renderSongs();
+    }else if(armed===id){
+      armed=null;await post({action:'delete',event:cur,id,key:adminKey});
+      songs=songs.filter(x=>x.id!==id);renderSongs();
+    }else{
+      armed=id;b.classList.add('sure');b.textContent='Remove?';
+      setTimeout(()=>{if(armed===id){armed=null;renderSongs()}},3000);
+    }
+  }catch(err){$('fmsg').textContent='That didn\u2019t save: '+err.message;renderSongs()}
+};
+$('q').oninput=renderSongs;$('sort').onchange=renderSongs;
+addEventListener('hashchange',()=>openEvent(location.hash.slice(1)));
+
+cur=location.hash.slice(1);
+renderSongs();
+if(!API_URL){
+  $('evsel').innerHTML='<option value="">Setup not finished</option>';
+  $('hmsg').textContent='Almost there: paste your Google Apps Script URL into index.html (see the setup steps).';
+}else{
+  $('evsel').innerHTML='<option value="">Loading events\u2026</option>';
+  $('addbtn').disabled=!cur;load();poll();
+}
+}
+</script>
+
+</body>
+</html>
